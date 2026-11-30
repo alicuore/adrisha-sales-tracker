@@ -734,3 +734,26 @@ test('publish workflow forwards correction intent to the report endpoint', () =>
   assert.match(workflow, /commitSha:process\.env\.COMMIT_SHA,corrected/);
 });
 
+
+
+test('/hours shows only monthly hours and appears in the bot keyboard', async () => {
+  const env = { TELEGRAM_BOT_TOKEN: 'token', TELEGRAM_CHAT_ID: '1707' };
+  const sent = [];
+  const fetchImpl = async (url, options) => {
+    if (url.endsWith('/data/manifest.json')) return response(manifest);
+    if (url.includes('/data/2026/10-october.json')) return response(reportMonth);
+    sent.push(JSON.parse(options.body));
+    return response({ ok: true });
+  };
+  const now = new Date('2026-10-26T04:00:00Z');
+  const result = await handleTelegramUpdate({ message: { chat: { id: 1707 }, text: '/hours' } }, env, fetchImpl, now);
+  assert.equal(result.command, 'hours');
+  assert.match(sent[0].text, /October 2026/);
+  assert.match(sent[0].text, /Monthly hours target: 120 hours/);
+  assert.match(sent[0].text, /Logged duration: 94:17:00/);
+  assert.match(sent[0].text, /Remaining: 25:43:00/);
+  assert.match(sent[0].text, /Hours progress: 78\.57%/);
+  assert.doesNotMatch(sent[0].text, /GMV|salary|commission/i);
+  await handleTelegramUpdate({ message: { chat: { id: 1707 }, text: '/menu' } }, env, fetchImpl, now);
+  assert.ok(sent[1].reply_markup.keyboard.flat().includes('/hours'));
+});
