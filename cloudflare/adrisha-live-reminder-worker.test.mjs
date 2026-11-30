@@ -256,8 +256,12 @@ test('sales history month picker is newest-first and paginated', () => {
   const secondPage = buildHistoryMonthPicker(productionManifest, 1);
   assert.equal(firstPage.totalPages, 2);
   assert.match(firstPage.text, /SALES HISTORY/);
-  assert.match(firstPage.replyMarkup.inline_keyboard[0][0].text, /November 2026/);
-  assert.equal(firstPage.replyMarkup.inline_keyboard[0][0].callback_data, 'history:month:2026-11');
+  const [year, month] = productionManifest.defaultPeriod.split('-').map(Number);
+  const newestLabel = new Date(Date.UTC(year, month - 1, 1))
+    .toLocaleString('en', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  assert.ok(firstPage.replyMarkup.inline_keyboard[0][0].text.includes(newestLabel));
+  assert.equal(firstPage.replyMarkup.inline_keyboard[0][0].callback_data,
+    'history:month:' + productionManifest.defaultPeriod);
   assert.match(secondPage.text, /Page 2 of 2/);
   assert.ok(secondPage.replyMarkup.inline_keyboard.flat()
     .some(button => /January 2026/.test(button.text)));
