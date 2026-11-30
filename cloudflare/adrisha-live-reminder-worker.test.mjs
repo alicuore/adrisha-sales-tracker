@@ -263,15 +263,15 @@ test('sales history month picker is newest-first and paginated', () => {
     .some(button => /January 2026/.test(button.text)));
 });
 
-test('sales history hides earnings from the host and shows them to the admin', () => {
-  const host = buildHistoryOverviewReply(augustData, false);
-  const admin = buildHistoryOverviewReply(augustData, true);
-  assert.match(host, /MONTHLY SALES HISTORY/);
-  assert.doesNotMatch(host, /Basic Salary|Commission|Estimated Earnings/);
-  assert.match(admin, /ADMIN EARNINGS/);
-  assert.match(admin, /Basic Salary/);
-  assert.match(admin, /Commission/);
-  assert.match(admin, /Estimated Earnings/);
+test('sales history shows earnings only when requested', () => {
+  const overview = buildHistoryOverviewReply(augustData);
+  const withEarnings = buildHistoryOverviewReply(augustData, true);
+  assert.match(overview, /MONTHLY SALES HISTORY/);
+  assert.doesNotMatch(overview, /Basic Salary|Commission|Estimated Earnings/);
+  assert.match(withEarnings, /MONTHLY EARNINGS/);
+  assert.match(withEarnings, /Basic Salary/);
+  assert.match(withEarnings, /Commission/);
+  assert.match(withEarnings, /Estimated Earnings/);
 });
 
 test('historical session list is paginated and remains within Telegram limits', () => {
@@ -425,16 +425,30 @@ test('sales history callbacks keep earnings private and paginate sessions', asyn
   };
   const base = { message: { message_id: 77 } };
   const host = await handleTelegramCallback({
-    ...base, id: 'history-host', data: 'history:month:2026-08', message: { ...base.message, chat: { id: 1707 } }
+    ...base, id: 'history-host', data: 'history:month:2026-08', message: { ...base.message, chat: { id: 1707, type: 'private' } }
   }, env, fetchImpl);
   assert.equal(host.role, 'host');
-  assert.doesNotMatch(sent.at(-1).text, /ADMIN EARNINGS/);
+  assert.match(sent.at(-1).text, /Basic Salary/);
+
+  await handleTelegramCallback({
+    ...base, id: 'history-group', data: 'history:month:2026-08',
+    message: { ...base.message, chat: { id: -1707, type: 'supergroup' } }
+  }, { ...env, TELEGRAM_CHAT_ID: '-1707' }, fetchImpl);
+  assert.doesNotMatch(sent.at(-1).text, /Basic Salary|Commission|Estimated Earnings/);
+
+  const sentBeforeUnauthorized = sent.length;
+  const unauthorized = await handleTelegramCallback({
+    ...base, id: 'history-unauthorized', data: 'history:month:2026-08',
+    message: { ...base.message, chat: { id: 4404, type: 'private' } }
+  }, env, fetchImpl);
+  assert.equal(unauthorized.reason, 'unauthorized-chat');
+  assert.equal(sent.length, sentBeforeUnauthorized);
 
   const admin = await handleTelegramCallback({
     ...base, id: 'history-admin', data: 'history:month:2026-08', message: { ...base.message, chat: { id: 9989 } }
   }, env, fetchImpl);
   assert.equal(admin.role, 'admin');
-  assert.match(sent.at(-1).text, /ADMIN EARNINGS/);
+  assert.match(sent.at(-1).text, /MONTHLY EARNINGS/);
 
   const sessions = await handleTelegramCallback({
     ...base, id: 'history-sessions', data: 'history:sessions:2026-08:1', message: { ...base.message, chat: { id: 1707 } }
