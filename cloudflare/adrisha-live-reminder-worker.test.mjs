@@ -509,12 +509,14 @@ test('published report includes acknowledgement and admin receives confirmation'
     return response({ ok: true, result: { message_id: 42 } });
   };
   await sendDailyReport({
-    period: '2026-10', date: '2026-10-27', commitSha: 'd'.repeat(40)
+    period: '2026-10', date: '2026-10-27', commitSha: 'd'.repeat(40), dashboardSynced: true
   }, env, fetchImpl);
   assert.equal(sent[0].chat_id, '1707');
   assert.equal(sent[0].reply_markup.inline_keyboard[0][0].text, '\u2705 Acknowledge');
   assert.equal(sent[1].chat_id, '9989');
   assert.match(sent[1].text, /SALES REPORT PUBLISHED/);
+  assert.ok(sent[0].text.includes('https://adrisha-sales-tracker.alicuore.workers.dev'));
+  assert.ok(sent[1].text.includes('https://adrisha-sales-tracker.alicuore.workers.dev'));
   assert.match(sent[1].text, /Duration: 04:06:00/);
   assert.match(sent[1].text, /Monthly hours target: 120 hours/);
   assert.match(sent[1].text, /Logged duration: 98:23:00/);

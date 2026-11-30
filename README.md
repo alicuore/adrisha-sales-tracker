@@ -192,6 +192,24 @@ After deploying a new Worker command list, call the authenticated `/configure-te
 
 Dashboard application changes deploy from `main` through GitHub Pages. Worker source changes must also be deployed to the production Cloudflare Worker after merge.
 
+### Cloudflare dashboard sync
+
+To enable the publish workflow’s Cloudflare step, add the repository Actions variable
+`ADRISHA_D1_ACCOUNT_ID`, the Actions secret `ADRISHA_D1_API_TOKEN` with D1 Write in
+the tracker account, and set `ADRISHA_D1_SYNC_ENABLED` to `true`. The script targets
+the existing `adrisha-sales-tracker-db` database. Deploy the Telegram Worker from
+this release for links to appear in report messages.
+
+Each publish syncs the active month’s sessions and approved hours from the validated
+GitHub snapshot before delivering Telegram notifications. A missing open month is
+created. The sync stops on closed months, official overrides, or session rows that
+are outside the snapshot. Session platform badges use the published notes. Schedule,
+attendance and closing a month in D1 are handled through the existing dashboard process.
+
+If sync or notification delivery fails after GitHub saves the entry, use **Re-run failed jobs**
+on that workflow run while its commit is still current on `main`. This retries delivery
+without publishing the session again.
+
 ## Project Roles
 
 ### Product Owner

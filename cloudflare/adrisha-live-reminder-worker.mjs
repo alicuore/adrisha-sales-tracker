@@ -1385,7 +1385,7 @@ function buildPublishSuccessMessage(month, date, reportType, comparison, missing
     + `\n\n${formatHoursProgress(summary)}`;
 }
 
-async function sendDailyReport({ period, date, commitSha, corrected = false }, env, fetchImpl = fetch) {
+async function sendDailyReport({ period, date, commitSha, corrected = false, dashboardSynced = false }, env, fetchImpl = fetch) {
   if (!env.REMINDER_STATE) throw new Error('REMINDER_STATE KV binding is not configured.');
   if (!/^\d{4}-\d{2}$/.test(period) || !date.startsWith(`${period}-`) ||
       !/^[0-9a-f]{40}$/i.test(commitSha) || typeof corrected !== 'boolean') {
@@ -1414,7 +1414,10 @@ async function sendDailyReport({ period, date, commitSha, corrected = false }, e
       console.error(JSON.stringify({ type: 'report-comparison-error', message: error.message }));
     }
   }
-  const message = buildDailyReport(month, date, reportType, comparison);
+  const dashboardLink = dashboardSynced === true
+    ? '\n\nDashboard: https://adrisha-sales-tracker.alicuore.workers.dev'
+    : '';
+  const message = buildDailyReport(month, date, reportType, comparison) + dashboardLink;
   await sendTelegram(message, env, fetchImpl, env.TELEGRAM_CHAT_ID, {
     reply_markup: {
       inline_keyboard: [[{
@@ -1449,7 +1452,7 @@ async function sendDailyReport({ period, date, commitSha, corrected = false }, e
   if (env.ADMIN_TELEGRAM_CHAT_ID) {
     try {
       await sendTelegram(
-        buildPublishSuccessMessage(month, date, reportType, comparison, missingAlertResolved),
+        buildPublishSuccessMessage(month, date, reportType, comparison, missingAlertResolved) + dashboardLink,
         env, fetchImpl, env.ADMIN_TELEGRAM_CHAT_ID
       );
     } catch (error) {
