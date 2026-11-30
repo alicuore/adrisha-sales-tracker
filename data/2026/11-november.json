@@ -3,7 +3,7 @@
   "period": "2026-11",
   "status": "open",
   "ruleSetId": "2026-v1",
-  "approvedPayrollSeconds": 344007,
+  "approvedPayrollSeconds": 363267,
   "source": {
     "type": "product-owner-confirmed",
     "note": "November 2026 schedule confirmed by the Product Owner."
@@ -469,6 +469,28 @@
       "endTime": "21:44",
       "durationSeconds": 8580,
       "gmvCents": 163229,
+      "notes": "Session 2 — TikTok Studio 1 (Main)"
+    },
+    {
+      "id": "2026-11-30-s01",
+      "legacyId": "s43",
+      "date": "2026-11-30",
+      "sessionNumber": 1,
+      "startTime": "12:25",
+      "endTime": "13:16",
+      "durationSeconds": 3060,
+      "gmvCents": 26000,
+      "notes": "Session 1 — TikTok Studio 1 (Main)"
+    },
+    {
+      "id": "2026-11-30-s02",
+      "legacyId": "s44",
+      "date": "2026-11-30",
+      "sessionNumber": 2,
+      "startTime": "13:29",
+      "endTime": "17:59",
+      "durationSeconds": 16200,
+      "gmvCents": 340016,
       "notes": "Session 2 — TikTok Studio 1 (Main)"
     }
   ],
