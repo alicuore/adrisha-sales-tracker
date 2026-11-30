@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "period": "2026-12",
+  "status": "open",
+  "ruleSetId": "2026-v1",
+  "approvedPayrollSeconds": 0,
+  "source": {
+    "type": "initialized-awaiting-product-owner-schedule",
+    "note": "December 2026 opened using the existing 2026-v1 business rules and November tracking format; livestream schedule pending Product Owner confirmation."
+  },
+  "sessions": [],
+  "attendance": [],
+  "schedule": []
+}
