@@ -120,7 +120,7 @@ test('normal validator accepts legitimate live corrections and added sessions wi
  }]){const result=await validateVariant(data.manifest.defaultPeriod,mutate);assert.equal(result.status,0,result.stdout+result.stderr);}
 });
 test('normal validator rejects malformed live data, duplicate IDs, attendance and schedule violations',async()=>{
- for(const mutate of [m=>m.sessions.push({...m.sessions[0]}),m=>{m.sessions[0].gmvCents=0.5;},m=>{m.sessions[0].durationSeconds=0.1;},m=>{m.approvedPayrollSeconds=-1;},m=>{m.sessions[0].date='2026-09-99';},m=>{m.attendance=[{date:m.sessions[0].date,status:'leave',notes:'invalid conflict'}];},m=>{m.schedule[0].slots[0].startTime='25:00';},m=>{m.schedule[0].label='Changed planned schedule';}]){
+ for(const mutate of [m=>m.sessions.push({...m.sessions[0]}),m=>{m.sessions[0].gmvCents=0.5;},m=>{m.sessions[0].durationSeconds=0.1;},m=>{m.approvedPayrollSeconds=-1;},m=>{m.sessions[0].date='2026-09-99';},m=>{m.attendance=[{date:m.sessions[0].date,status:'leave',notes:'invalid conflict'}];},m=>{if(!m.schedule.length)m.schedule.push({date:m.period+'-01',label:'3PM – 7PM',slots:[{startTime:'15:00',endTime:'19:00',endDayOffset:0}]});m.schedule[0].slots[0].startTime='25:00';},m=>{if(!m.schedule.length)m.schedule.push({date:m.period+'-01',label:'3PM – 7PM',slots:[{startTime:'15:00',endTime:'19:00',endDayOffset:0}]});m.schedule[0].label='Changed planned schedule';}]){
   const result=await validateVariant(data.manifest.defaultPeriod,mutate);assert.notEqual(result.status,0);
  }
 });
