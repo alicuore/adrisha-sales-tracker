@@ -22,10 +22,10 @@ jobs:
     name: Validate and publish sales update
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    outputs:
+      commit_sha: ${{ steps.commit.outputs.sha }}
     env:
       SALES_UPDATE_PAYLOAD: ${{ inputs.payload }}
-      REPORT_WEBHOOK_KEY: ${{ secrets.REPORT_WEBHOOK_KEY }}
-      REPORT_WEBHOOK_URL: https://adrisha-live-reminder.alicuore.workers.dev/report
     steps:
       - name: Require the main branch
         if: github.ref != 'refs/heads/main'
@@ -69,6 +69,7 @@ jobs:
         run: node --test tests/*.test.mjs
 
       - name: Commit and push the validated update
+        id: commit
         shell: bash
         run: |
           git fetch --no-tags origin main
@@ -84,6 +85,42 @@ jobs:
           git add -- "$expected_file"
           git commit -m "Publish sales update for $period"
           git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  deliver:
+    name: Sync dashboard and deliver Telegram report
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SALES_UPDATE_PAYLOAD: ${{ inputs.payload }}
+      REPORT_WEBHOOK_KEY: ${{ secrets.REPORT_WEBHOOK_KEY }}
+      REPORT_WEBHOOK_URL: https://adrisha-live-reminder.alicuore.workers.dev/report
+      SYNC_ENABLED: ${{ vars.ADRISHA_D1_SYNC_ENABLED }}
+    steps:
+      - name: Check out the published update
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.publish.outputs.commit_sha }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Sync Cloudflare dashboard
+        if: vars.ADRISHA_D1_SYNC_ENABLED == 'true'
+        env:
+          ADRISHA_D1_ACCOUNT_ID: ${{ vars.ADRISHA_D1_ACCOUNT_ID }}
+          ADRISHA_D1_API_TOKEN: ${{ secrets.ADRISHA_D1_API_TOKEN }}
+        shell: bash
+        run: |
+          latest="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$latest" != "$(git rev-parse HEAD)" ]]; then
+            echo '::error::main has moved. Sync requires the latest published snapshot.'
+            exit 1
+          fi
+          node scripts/sync-cloudflare-dashboard.mjs
 
       - name: Send Telegram sales report
         shell: bash
@@ -96,7 +133,7 @@ jobs:
           commit_sha="$(git rev-parse HEAD)"
           period="$(node -p "JSON.parse(process.env.SALES_UPDATE_PAYLOAD).period")"
           while IFS= read -r report_date; do
-            request_body="$(REPORT_DATE="$report_date" COMMIT_SHA="$commit_sha" node -e "const p=JSON.parse(process.env.SALES_UPDATE_PAYLOAD); const date=process.env.REPORT_DATE; const changes=p.changes.filter(c=>(c.operation==='add_session'?c.session.date:String(c.sessionId).slice(0,10))===date); const corrected=changes.some(c=>c.operation!=='add_session'); process.stdout.write(JSON.stringify({period:p.period,date,commitSha:process.env.COMMIT_SHA,corrected}))")"
+            request_body="$(REPORT_DATE="$report_date" COMMIT_SHA="$commit_sha" node -e "const p=JSON.parse(process.env.SALES_UPDATE_PAYLOAD); const date=process.env.REPORT_DATE; const changes=p.changes.filter(c=>(c.operation==='add_session'?c.session.date:String(c.sessionId).slice(0,10))===date); const corrected=changes.some(c=>c.operation!=='add_session'); process.stdout.write(JSON.stringify({period:p.period,date,commitSha:process.env.COMMIT_SHA,corrected,dashboardSynced:process.env.SYNC_ENABLED==='true'}))")"
             curl --fail-with-body --silent --show-error \
               --retry 3 --retry-delay 2 --retry-all-errors \
               --request POST "$REPORT_WEBHOOK_URL" \
