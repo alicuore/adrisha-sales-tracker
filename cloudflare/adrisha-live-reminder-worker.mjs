@@ -648,6 +648,13 @@ function buildScheduleReply(month, date, label = 'Today') {
   return `\uD83D\uDCC5 ${label.toUpperCase()}\u2019S SCHEDULE\n\n${formatDate(date)}\n${STUDIO}\n${slots}`;
 }
 
+function formatHoursProgress(summary) {
+  return `Monthly hours target: ${MONTHLY_HOURS_TARGET_SECONDS / 3600} hours`
+    + `\nLogged duration: ${formatDuration(summary.payrollSeconds)}`
+    + `\nRemaining: ${formatDuration(summary.hoursRemainingSeconds)}`
+    + `\nHours progress: ${summary.hoursProgress.toFixed(2)}%`;
+}
+
 function buildSalesReply(month) {
   const s = summarizeMonth(month);
   const c = s.commission;
@@ -952,6 +959,7 @@ function buildStatusReply(month, now = new Date(), latestReport = null, env = {}
 const PUBLIC_COMMANDS = Object.freeze([
   { command: 'salary', description: 'Estimated salary and commission' },
   { command: 'sales', description: 'Total GMV, hours and tier progress' },
+  { command: 'hours', description: 'Monthly logged hours and target progress' },
   { command: 'schedule', description: 'Today\'s livestream schedule' },
   { command: 'tomorrow', description: 'Tomorrow\'s livestream schedule' },
   { command: 'report', description: 'Latest daily sales report' },
@@ -976,6 +984,7 @@ const MENU_MESSAGE = `\uD83E\uDD16 ADRISHA BOT MENU
 
 /salary \u2013 estimated salary and commission
 /sales \u2013 total GMV, hours and tier progress
+/hours \u2013 monthly logged hours and target progress
 /schedule \u2013 today\u2019s livestream schedule
 /tomorrow \u2013 tomorrow\u2019s livestream schedule
 /report \u2013 latest daily sales report
@@ -1004,7 +1013,7 @@ function menuKeyboard(isAdmin = false) {
     ['/week', '/month'],
     ['/sessions', '/history'],
     ['/performance', '/status'],
-    ['/menu']
+    ['/hours', '/menu']
   ];
   if (isAdmin) keyboard.push(['/admin', '/health'], ['/next', '/missing']);
   return { keyboard, resize_keyboard: true, is_persistent: true };
@@ -1265,6 +1274,9 @@ async function handleTelegramUpdate(update, env, fetchImpl = fetch, now = new Da
   let replyOptions = {};
   if (command === 'salary') reply = buildSalaryReply(month);
   else if (command === 'sales') reply = buildSalesReply(month);
+  else if (command === 'hours') {
+    reply = `MONTHLY HOURS\n\n${formatPeriod(month.period)}\n${formatHoursProgress(summarizeMonth(month, today))}`;
+  }
   else if (command === 'schedule' || command === 'tomorrow') {
     reply = buildScheduleReply(month, date, command === 'tomorrow' ? 'Tomorrow' : 'Today');
   } else if (command === 'target') reply = buildTargetReply(month, today);
@@ -1370,10 +1382,7 @@ function buildPublishSuccessMessage(month, date, reportType, comparison, missing
     + `\nMonthly GMV: RM${formatGmv(summary.gmvCents)}`
     + `\nNext tier remaining: RM${formatGmv(summary.commission.remainingCents)}`
     + `\nPrevious missing-report alert: ${missingAlertResolved ? 'Resolved' : 'None'}`
-    + `\n\nMonthly hours target: ${MONTHLY_HOURS_TARGET_SECONDS / 3600} hours`
-    + `\nLogged duration: ${formatDuration(summary.payrollSeconds)}`
-    + `\nRemaining: ${formatDuration(summary.hoursRemainingSeconds)}`
-    + `\nHours progress: ${summary.hoursProgress.toFixed(2)}%`;
+    + `\n\n${formatHoursProgress(summary)}`;
 }
 
 async function sendDailyReport({ period, date, commitSha, corrected = false }, env, fetchImpl = fetch) {
