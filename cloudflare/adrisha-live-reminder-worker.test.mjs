@@ -515,6 +515,11 @@ test('published report includes acknowledgement and admin receives confirmation'
   assert.equal(sent[0].reply_markup.inline_keyboard[0][0].text, '\u2705 Acknowledge');
   assert.equal(sent[1].chat_id, '9989');
   assert.match(sent[1].text, /SALES REPORT PUBLISHED/);
+  assert.match(sent[1].text, /Duration: 04:06:00/);
+  assert.match(sent[1].text, /Monthly hours target: 120 hours/);
+  assert.match(sent[1].text, /Logged duration: 98:23:00/);
+  assert.match(sent[1].text, /Remaining: 21:37:00/);
+  assert.match(sent[1].text, /Hours progress: 81\.99%/);
 
   const result = await handleTelegramCallback({
     id: 'callback-1',
