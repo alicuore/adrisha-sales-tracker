@@ -1369,7 +1369,11 @@ function buildPublishSuccessMessage(month, date, reportType, comparison, missing
     + `\nDuration: ${formatDuration(dailySeconds)}`
     + `\nMonthly GMV: RM${formatGmv(summary.gmvCents)}`
     + `\nNext tier remaining: RM${formatGmv(summary.commission.remainingCents)}`
-    + `\nPrevious missing-report alert: ${missingAlertResolved ? 'Resolved' : 'None'}`;
+    + `\nPrevious missing-report alert: ${missingAlertResolved ? 'Resolved' : 'None'}`
+    + `\n\nMonthly hours target: ${MONTHLY_HOURS_TARGET_SECONDS / 3600} hours`
+    + `\nLogged duration: ${formatDuration(summary.payrollSeconds)}`
+    + `\nRemaining: ${formatDuration(summary.hoursRemainingSeconds)}`
+    + `\nHours progress: ${summary.hoursProgress.toFixed(2)}%`;
 }
 
 async function sendDailyReport({ period, date, commitSha, corrected = false }, env, fetchImpl = fetch) {
