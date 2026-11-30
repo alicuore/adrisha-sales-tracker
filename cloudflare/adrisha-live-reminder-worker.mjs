@@ -818,13 +818,13 @@ function buildHistoryMonthPicker(manifest, requestedPage = 0) {
   };
 }
 
-function buildHistoryOverviewReply(month, isAdmin = false) {
+function buildHistoryOverviewReply(month, showEarnings = false) {
   const summary = summarizeMonth(month);
   const activeDays = new Set(month.sessions.map(session => session.date)).size;
   const status = month.status === 'completed' ? 'Closed'
     : month.status === 'open' ? 'Open' : 'Recorded';
-  const earnings = isAdmin
-    ? `\n\n\uD83D\uDD10 ADMIN EARNINGS\n\n`
+  const earnings = showEarnings
+    ? `\n\n\uD83D\uDD10 MONTHLY EARNINGS\n\n`
       + `Basic Salary      : RM${formatGmv(summary.salaryCents)}\n`
       + `Commission        : RM${formatGmv(summary.commission.commissionCents)}\n`
       + `Estimated Earnings: RM${formatGmv(summary.salaryCents + summary.commission.commissionCents)}`
@@ -1123,7 +1123,8 @@ async function handleTelegramCallback(callback, env, fetchImpl = fetch, now = ne
       }
       const month = await loadMonth(period, fetchImpl, 'main', manifest);
       await answerCallback(callback.id, `Loaded ${formatPeriod(period)}.`, env, fetchImpl);
-      await editCallbackMessage(callback, buildHistoryOverviewReply(month, isAdmin), env, fetchImpl, {
+      const showEarnings = isAdmin || (isHost && callback.message.chat.type === 'private');
+      await editCallbackMessage(callback, buildHistoryOverviewReply(month, showEarnings), env, fetchImpl, {
         reply_markup: historyOverviewKeyboard(period)
       });
       return { handled: true, action: 'history-month', period, role: isAdmin ? 'admin' : 'host' };
