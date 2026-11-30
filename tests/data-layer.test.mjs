@@ -104,6 +104,7 @@ async function validateVariant(period, mutate) {
  const descriptor=data.manifest.months.find(m=>m.period===period);
  const value=structuredClone(data.months.find(m=>m.period===period));
  if (period===data.manifest.defaultPeriod && !value.sessions.length) value.sessions.push({id:period+'-01-s01',legacyId:'synthetic',date:period+'-01',sessionNumber:1,startTime:'15:00',endTime:'16:00',durationSeconds:3600,gmvCents:100,notes:'Synthetic test session'});
+ if (period===data.manifest.defaultPeriod && !value.schedule.length) value.schedule.push({date:period+'-01',label:'3PM – 4PM',slots:[{startTime:'15:00',endTime:'16:00',endDayOffset:0}]});
  mutate(value);
  let source=await readFile(new URL('./validate-data.mjs',import.meta.url),'utf8');
  source=source.replace("import { readFile }", "import { readFile as originalReadFile }")

@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "period": "2026-12",
+  "status": "open",
+  "ruleSetId": "2026-v1",
+  "approvedPayrollSeconds": 0,
+  "source": {
+    "type": "product-owner-confirmed",
+    "note": "December rollover. The December livestream schedule is pending."
+  },
+  "sessions": [],
+  "attendance": [],
+  "schedule": []
+}
