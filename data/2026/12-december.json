@@ -6,9 +6,343 @@
   "approvedPayrollSeconds": 0,
   "source": {
     "type": "product-owner-confirmed",
-    "note": "December rollover. The December livestream schedule is pending."
+    "note": "December 2026 TikTok Studio 1 (Main) roster confirmed by the product owner."
   },
   "sessions": [],
-  "attendance": [],
-  "schedule": []
+  "attendance": [
+    {
+      "date": "2026-12-14",
+      "status": "leave",
+      "notes": "On Leave"
+    },
+    {
+      "date": "2026-12-15",
+      "status": "leave",
+      "notes": "On Leave"
+    },
+    {
+      "date": "2026-12-16",
+      "status": "leave",
+      "notes": "On Leave"
+    },
+    {
+      "date": "2026-12-17",
+      "status": "leave",
+      "notes": "On Leave"
+    }
+  ],
+  "schedule": [
+    {
+      "date": "2026-12-01",
+      "label": "12PM – 5PM",
+      "slots": [
+        {
+          "startTime": "12:00",
+          "endTime": "17:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "label": "12PM – 5PM",
+      "slots": [
+        {
+          "startTime": "12:00",
+          "endTime": "17:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-03",
+      "label": "12PM – 2PM & 3PM – 5PM",
+      "slots": [
+        {
+          "startTime": "12:00",
+          "endTime": "14:00",
+          "endDayOffset": 0
+        },
+        {
+          "startTime": "15:00",
+          "endTime": "17:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-04",
+      "label": "7AM – 12PM",
+      "slots": [
+        {
+          "startTime": "07:00",
+          "endTime": "12:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-05",
+      "label": "7AM – 12PM",
+      "slots": [
+        {
+          "startTime": "07:00",
+          "endTime": "12:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-06",
+      "label": "7AM – 12PM",
+      "slots": [
+        {
+          "startTime": "07:00",
+          "endTime": "12:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "label": "5PM – 11PM",
+      "slots": [
+        {
+          "startTime": "17:00",
+          "endTime": "23:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "label": "5PM – 11PM",
+      "slots": [
+        {
+          "startTime": "17:00",
+          "endTime": "23:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "label": "5PM – 11PM",
+      "slots": [
+        {
+          "startTime": "17:00",
+          "endTime": "23:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10",
+      "label": "11AM – 3PM",
+      "slots": [
+        {
+          "startTime": "11:00",
+          "endTime": "15:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-11",
+      "label": "11AM – 3PM",
+      "slots": [
+        {
+          "startTime": "11:00",
+          "endTime": "15:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-12",
+      "label": "12AM – 2AM & 11AM – 3PM",
+      "slots": [
+        {
+          "startTime": "00:00",
+          "endTime": "02:00",
+          "endDayOffset": 0
+        },
+        {
+          "startTime": "11:00",
+          "endTime": "15:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-13",
+      "label": "12AM – 2AM & 7AM – 11AM",
+      "slots": [
+        {
+          "startTime": "00:00",
+          "endTime": "02:00",
+          "endDayOffset": 0
+        },
+        {
+          "startTime": "07:00",
+          "endTime": "11:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-18",
+      "label": "7PM – 12AM",
+      "slots": [
+        {
+          "startTime": "19:00",
+          "endTime": "00:00",
+          "endDayOffset": 1
+        }
+      ]
+    },
+    {
+      "date": "2026-12-19",
+      "label": "3PM – 7PM",
+      "slots": [
+        {
+          "startTime": "15:00",
+          "endTime": "19:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-20",
+      "label": "3PM – 7PM",
+      "slots": [
+        {
+          "startTime": "15:00",
+          "endTime": "19:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-21",
+      "label": "3PM – 7PM",
+      "slots": [
+        {
+          "startTime": "15:00",
+          "endTime": "19:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-22",
+      "label": "11AM – 3PM",
+      "slots": [
+        {
+          "startTime": "11:00",
+          "endTime": "15:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-23",
+      "label": "11AM – 3PM",
+      "slots": [
+        {
+          "startTime": "11:00",
+          "endTime": "15:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "label": "11AM – 3PM",
+      "slots": [
+        {
+          "startTime": "11:00",
+          "endTime": "15:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-25",
+      "label": "7AM – 11AM",
+      "slots": [
+        {
+          "startTime": "07:00",
+          "endTime": "11:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "label": "7AM – 11AM",
+      "slots": [
+        {
+          "startTime": "07:00",
+          "endTime": "11:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-27",
+      "label": "7AM – 11AM",
+      "slots": [
+        {
+          "startTime": "07:00",
+          "endTime": "11:00",
+          "endDayOffset": 0
+        }
+      ]
+    },
+    {
+      "date": "2026-12-28",
+      "label": "7PM – 12AM",
+      "slots": [
+        {
+          "startTime": "19:00",
+          "endTime": "00:00",
+          "endDayOffset": 1
+        }
+      ]
+    },
+    {
+      "date": "2026-12-29",
+      "label": "7PM – 12AM",
+      "slots": [
+        {
+          "startTime": "19:00",
+          "endTime": "00:00",
+          "endDayOffset": 1
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
+      "label": "7PM – 12AM",
+      "slots": [
+        {
+          "startTime": "19:00",
+          "endTime": "00:00",
+          "endDayOffset": 1
+        }
+      ]
+    },
+    {
+      "date": "2026-12-31",
+      "label": "3PM – 7PM",
+      "slots": [
+        {
+          "startTime": "15:00",
+          "endTime": "19:00",
+          "endDayOffset": 0
+        }
+      ]
+    }
+  ]
 }
