@@ -382,7 +382,7 @@
     },
     "2026-11": {
       "sessionCount": 44,
-      "gmvCents": 8009870,
+      "gmvCents": 8052495,
       "approvedPayrollSeconds": 363267,
       "commissionCents": 640000,
       "basicSalaryCents": 168180,
@@ -414,7 +414,7 @@
         "2026-11-27": 376328,
         "2026-11-28": 168828,
         "2026-11-29": 249332,
-        "2026-11-30": 366016
+        "2026-11-30": 408641
       }
     }
   },
@@ -432,7 +432,7 @@
     "2026-11": {
       "type": "final-production",
       "commit": "f5a05310c844a36aba98527bcdf565a38e09b8a1",
-      "note": "Final published November sales confirmed by the Product Owner."
+      "note": "Original November final publication confirmed by the Product Owner; 30 November Session 2 GMV revised from RM3,400.16 to RM3,826.41 on 1 December 2026 through an audited post-close correction."
     }
   }
 }
