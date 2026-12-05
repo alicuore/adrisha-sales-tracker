@@ -3,7 +3,7 @@
   "period": "2026-12",
   "status": "open",
   "ruleSetId": "2026-v1",
-  "approvedPayrollSeconds": 60480,
+  "approvedPayrollSeconds": 73740,
   "source": {
     "type": "product-owner-confirmed",
     "note": "December 2026 TikTok Studio 1 (Main) roster confirmed by the product owner."
@@ -74,6 +74,39 @@
       "durationSeconds": 11100,
       "gmvCents": 205602,
       "notes": "Session 2 — TikTok Studio 1 (Main)"
+    },
+    {
+      "id": "2026-12-05-s01",
+      "legacyId": "s7",
+      "date": "2026-12-05",
+      "sessionNumber": 1,
+      "startTime": "07:30",
+      "endTime": "09:38",
+      "durationSeconds": 7680,
+      "gmvCents": 265208,
+      "notes": "Session 1 — TikTok Studio 1 (Main)"
+    },
+    {
+      "id": "2026-12-05-s02",
+      "legacyId": "s8",
+      "date": "2026-12-05",
+      "sessionNumber": 2,
+      "startTime": "09:58",
+      "endTime": "11:00",
+      "durationSeconds": 3720,
+      "gmvCents": 87441,
+      "notes": "Session 2 — TikTok Studio 1 (Main)"
+    },
+    {
+      "id": "2026-12-05-s03",
+      "legacyId": "s9",
+      "date": "2026-12-05",
+      "sessionNumber": 3,
+      "startTime": "11:11",
+      "endTime": "11:42",
+      "durationSeconds": 1860,
+      "gmvCents": 14907,
+      "notes": "Session 3 — TikTok Studio 1 (Main)"
     }
   ],
   "attendance": [
