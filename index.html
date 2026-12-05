@@ -528,10 +528,10 @@ function render(){
   document.getElementById('takeHomeCard').textContent=fmt(takeHome);
 
   const ti=getNextTierInfo(totalSales);
-  const pct=Math.min(((totalSales-ti.from)/(ti.to-ti.from))*100,100);
+  const pct=ti.to>0?Math.min(1,Math.max(0,totalSales/ti.to))*100:0;
   document.getElementById('progressFill').style.width=pct+'%';
-  document.getElementById('progressPct').textContent=pct.toFixed(0)+'%';
-  document.getElementById('tierFrom').textContent=fmtShort(ti.from);
+  document.getElementById('progressPct').textContent=Math.round(pct)+'%';
+  document.getElementById('tierFrom').textContent=fmtShort(0);
   document.getElementById('tierTo').textContent=fmtShort(ti.to);
   document.getElementById('nextTierMsg').textContent=`Add ${fmt(Math.max(ti.to-totalSales,0))} more → unlock ${fmt(ti.nextComm)} commission`;
 
