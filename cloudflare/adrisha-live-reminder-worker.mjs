@@ -577,9 +577,37 @@ async function checkMissingReportWarning(month, now, env, fetchImpl = fetch) {
   return { sent: false, reason: 'no-missing-report' };
 }
 
+const TRANSIENT_ROSTER_STATUSES = new Set([429, 500, 502, 503, 504]);
+const ROSTER_ALERT_KEY = 'scheduled-roster-fetch-alert';
+
+async function fetchRosterWithRetry(fetchImpl, url, options, wait = ms => new Promise(resolve => setTimeout(resolve, ms))) {
+  for (const delay of [300, 900]) {
+    const response = await fetchImpl(url, options);
+    if (!TRANSIENT_ROSTER_STATUSES.has(response.status)) return response;
+    await response.body?.cancel().catch(() => {});
+    await wait(delay);
+  }
+  return fetchImpl(url, options);
+}
+
+async function alertScheduledFailure(error, env, send = sendAdminAlert) {
+  const match = /^(Manifest|Schedule) fetch failed \(HTTP (\d+)\)\.$/.exec(error.message);
+  const transient = match && TRANSIENT_ROSTER_STATUSES.has(Number(match[2]));
+  const message = `Scheduled reminder failed: ${error.message}`;
+  if (!transient || !env.REMINDER_STATE) return send(message, env);
+  try {
+    if (await env.REMINDER_STATE.get(ROSTER_ALERT_KEY)) return;
+    if (await send(message, env)) {
+      await env.REMINDER_STATE.put(ROSTER_ALERT_KEY, 'sent', { expirationTtl: 3600 });
+    }
+  } catch (stateError) {
+    console.error(JSON.stringify({ type: 'scheduled-alert-state-error', message: stateError.message }));
+  }
+}
+
 async function runScheduled(now, env, fetchImpl = fetch, random = Math.random) {
   if (!env.REMINDER_STATE) throw new Error('REMINDER_STATE KV binding is not configured.');
-  const { month } = await loadActiveMonth(fetchImpl);
+  const { month } = await loadActiveMonth((url, options) => fetchRosterWithRetry(fetchImpl, url, options));
   const events = buildMonthEvents(month);
   const dueEvents = resolveDueEvents(now, events);
   const delivered = [];
@@ -1593,7 +1621,7 @@ export default {
         console.log(JSON.stringify({ type: 'scheduled-check', at: now.toISOString(), ...result }));
       }).catch(async error => {
         console.error(JSON.stringify({ type: 'scheduled-error', at: now.toISOString(), message: error.message }));
-        await sendAdminAlert(`Scheduled reminder failed: ${error.message}`, env);
+        await alertScheduledFailure(error, env);
         throw error;
       })
     );
