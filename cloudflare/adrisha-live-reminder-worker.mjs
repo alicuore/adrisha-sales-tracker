@@ -815,6 +815,36 @@ function historyMonthDescriptors(manifest) {
     .sort((a, b) => b.period.localeCompare(a.period));
 }
 
+function buildYearPicker(manifest) {
+  const years = [...new Set(historyMonthDescriptors(manifest).map(item => item.period.slice(0, 4)))];
+  return {
+    text: years.length ? 'YEARLY GMV\n\nChoose a year.' : 'No published years are available.',
+    replyMarkup: { inline_keyboard: years.map(year => [{ text: year, callback_data: `year:${year}` }]) }
+  };
+}
+
+async function buildYearReply(year, manifest, fetchImpl) {
+  const descriptors = historyMonthDescriptors(manifest)
+    .filter(item => item.period.startsWith(`${year}-`))
+    .reverse();
+  const rows = [];
+  let totalCents = 0;
+  for (let index = 0; index < descriptors.length; index += 3) {
+    const batch = descriptors.slice(index, index + 3);
+    const months = await Promise.all(batch.map(item => loadMonth(item.period, fetchImpl, 'main', manifest)));
+    for (const month of months) {
+      const { totalGmvCents } = calculateGmvProgress(month);
+      const monthName = formatPeriod(month.period).replace(/ \d{4}$/, '');
+      const open = month.period === manifest.defaultPeriod ? ' (so far)' : '';
+      rows.push(`${monthName}  RM${formatGmv(totalGmvCents)}${open}`);
+      totalCents += totalGmvCents;
+    }
+  }
+  const totalLabel = descriptors.some(item => item.period === manifest.defaultPeriod)
+    ? 'GMV to date' : 'Total recorded GMV';
+  return `YEARLY GMV · ${year}\n\n${rows.join('\n')}\n\n${totalLabel}  RM${formatGmv(totalCents)}`;
+}
+
 function buildHistoryMonthPicker(manifest, requestedPage = 0) {
   const months = historyMonthDescriptors(manifest);
   const totalPages = Math.max(1, Math.ceil(months.length / HISTORY_MONTHS_PER_PAGE));
@@ -995,6 +1025,7 @@ const PUBLIC_COMMANDS = Object.freeze([
   { command: 'week', description: 'Current weekly summary' },
   { command: 'month', description: 'Current monthly summary' },
   { command: 'sessions', description: 'All published sessions this month' },
+  { command: 'year', description: 'Choose a year and view its monthly GMV' },
   { command: 'history', description: 'Browse previous monthly sales' },
   { command: 'performance', description: 'Sales performance insights' },
   { command: 'status', description: 'Bot and data health' },
@@ -1020,6 +1051,7 @@ const MENU_MESSAGE = `\uD83E\uDD16 ADRISHA BOT MENU
 /week \u2013 current weekly summary
 /month \u2013 current monthly summary
 /sessions \u2013 all published sessions this month
+/year \u2013 monthly GMV by year
 /history \u2013 browse previous monthly sales
 /performance \u2013 sales performance insights
 /status \u2013 bot and data health
@@ -1041,7 +1073,8 @@ function menuKeyboard(isAdmin = false) {
     ['/week', '/month'],
     ['/sessions', '/history'],
     ['/performance', '/status'],
-    ['/hours', '/menu']
+    ['/hours', '/year'],
+    ['/menu']
   ];
   if (isAdmin) keyboard.push(['/admin', '/health'], ['/next', '/missing']);
   return { keyboard, resize_keyboard: true, is_persistent: true };
@@ -1129,6 +1162,28 @@ async function handleTelegramCallback(callback, env, fetchImpl = fetch, now = ne
   }
 
   const parts = data.split(':');
+  if (parts[0] === 'year' && parts.length === 2 && (parts[1] === 'pick' || /^\d{4}$/.test(parts[1]))) {
+    const year = parts[1];
+    await answerCallback(callback.id, year === 'pick' ? 'Choose a year.' : `Loading ${year} GMV…`, env, fetchImpl);
+    const chooseYear = { inline_keyboard: [[{ text: 'Choose a year', callback_data: 'year:pick' }]] };
+    let reply;
+    let replyMarkup = chooseYear;
+    try {
+      const manifest = await loadManifest(fetchImpl);
+      if (year === 'pick') {
+        ({ text: reply, replyMarkup } = buildYearPicker(manifest));
+      } else if (historyMonthDescriptors(manifest).some(item => item.period.startsWith(`${year}-`))) {
+        reply = await buildYearReply(year, manifest, fetchImpl);
+      } else {
+        reply = 'That year is no longer available.';
+      }
+    } catch (error) {
+      console.error(JSON.stringify({ type: 'year-gmv-load-error', message: error.message }));
+      reply = 'Yearly GMV is temporarily unavailable. Please try again.';
+    }
+    await editCallbackMessage(callback, reply, env, fetchImpl, { reply_markup: replyMarkup });
+    return { handled: true, action: year === 'pick' ? 'year-picker' : 'year-summary' };
+  }
   if (parts[0] === 'history') {
     if (parts[1] === 'noop') {
       await answerCallback(callback.id, 'Current page.', env, fetchImpl);
@@ -1282,6 +1337,12 @@ async function handleTelegramUpdate(update, env, fetchImpl = fetch, now = new Da
       reply_markup: menuKeyboard(isAdmin)
     });
     return { handled: true, command };
+  }
+
+  if (command === 'year') {
+    const picker = buildYearPicker(await loadManifest(fetchImpl));
+    await sendTelegram(picker.text, env, fetchImpl, message.chat.id, { reply_markup: picker.replyMarkup });
+    return { handled: true, command, role: isAdmin ? 'admin' : 'host' };
   }
 
   const today = localDate(now);
