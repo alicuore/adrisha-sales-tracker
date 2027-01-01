@@ -3,12 +3,24 @@
   "period": "2027-01",
   "status": "open",
   "ruleSetId": "2026-v1",
-  "approvedPayrollSeconds": 0,
+  "approvedPayrollSeconds": 14400,
   "source": {
     "type": "product-owner-confirmed",
     "note": "January 2027 TikTok Studio 1 (Main) roster confirmed by the product owner."
   },
-  "sessions": [],
+  "sessions": [
+    {
+      "id": "2027-01-01-s01",
+      "legacyId": "2027-01-01-s01",
+      "date": "2027-01-01",
+      "sessionNumber": 1,
+      "startTime": "15:02",
+      "endTime": "19:02",
+      "durationSeconds": 14400,
+      "gmvCents": 233300,
+      "notes": "Session 1"
+    }
+  ],
   "attendance": [
     {
       "date": "2027-01-16",
