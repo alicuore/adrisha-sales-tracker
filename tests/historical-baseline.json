@@ -16,7 +16,8 @@
     "2026-08",
     "2026-09",
     "2026-10",
-    "2026-11"
+    "2026-11",
+    "2026-12"
   ],
   "months": {
     "2026-01": {
@@ -416,6 +417,42 @@
         "2026-11-29": 249332,
         "2026-11-30": 408641
       }
+    },
+    "2026-12": {
+      "sessionCount": 45,
+      "gmvCents": 7146425,
+      "approvedPayrollSeconds": 355409,
+      "commissionCents": 560000,
+      "basicSalaryCents": 164542,
+      "dailyGmvCents": {
+        "2026-12-01": 437989,
+        "2026-12-02": 301305,
+        "2026-12-03": 175048,
+        "2026-12-04": 268177,
+        "2026-12-05": 374681,
+        "2026-12-06": 151725,
+        "2026-12-07": 283131,
+        "2026-12-08": 382199,
+        "2026-12-09": 286070,
+        "2026-12-10": 407882,
+        "2026-12-11": 112919,
+        "2026-12-12": 969745,
+        "2026-12-13": 111087,
+        "2026-12-18": 248472,
+        "2026-12-19": 78108,
+        "2026-12-20": 261993,
+        "2026-12-21": 272351,
+        "2026-12-22": 435100,
+        "2026-12-23": 305983,
+        "2026-12-24": 83884,
+        "2026-12-25": 39043,
+        "2026-12-26": 149442,
+        "2026-12-27": 305152,
+        "2026-12-28": 160421,
+        "2026-12-29": 138873,
+        "2026-12-30": 307170,
+        "2026-12-31": 98475
+      }
     }
   },
   "productionSources": {
@@ -433,6 +470,11 @@
       "type": "final-production",
       "commit": "f5a05310c844a36aba98527bcdf565a38e09b8a1",
       "note": "Original November final publication confirmed by the Product Owner; 30 November Session 2 GMV revised from RM3,400.16 to RM3,826.41 on 1 December 2026 through an audited post-close correction."
+    },
+    "2026-12": {
+      "type": "final-production",
+      "commit": "4da60bde442386fefb052d4372c76edfbe6bb00a",
+      "note": "Final December production records confirmed by the Product Owner for month-end and year-end closure."
     }
   }
 }
